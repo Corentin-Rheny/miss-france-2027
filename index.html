@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#140d12">
+<title>Soirée Miss France 2027</title>
+<meta name="description" content="Note les 31 candidates de Miss France 2027 avec tes amis, en direct.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#140d12;--bg2:#1f151c;--card:#2a1d26;--line:#3d2b37;--ink:#fbf3e6;--soft:#bfa9b3;--gold:#e8bd62;--gold2:#f6dc9c;--rose:#ff4f8b;--ok:#4cd39a;--tab:64px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Montserrat,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;line-height:1.05;margin:0}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) calc(var(--tab) + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+header h1{font-size:24px;flex:1;color:var(--gold2)}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--soft);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:#777}
+.dot.on{background:var(--ok);box-shadow:0 0 0 4px #4cd39a33}
+.ibtn{min-width:44px;height:40px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 10px}
+main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.view{padding:12px 16px 24px;max-width:560px;margin:0 auto}
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg2);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{display:grid;place-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--soft);padding-top:8px}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current]{color:var(--gold)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;margin:0 -16px;padding-inline:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:700;color:var(--soft);white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#22140a}
+.chip .live-tag{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-left:6px;vertical-align:middle}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft);font-weight:600;margin-bottom:8px}
+/* card */
+.stage{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card{position:relative;border-radius:24px;overflow:hidden;background:var(--card);aspect-ratio:4/5;max-height:56vh;width:100%;margin:0 auto;box-shadow:0 18px 40px #0008;transition:transform .25s ease,opacity .25s ease;will-change:transform}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;opacity:0;transition:opacity .2s}
+.card img.on{opacity:1}
+.card .ph-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px}
+.bars{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:5px;z-index:2}
+.bars i{flex:1;height:3px;border-radius:3px;background:#fff5}
+.bars i.on{background:#fff}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:60px 16px 14px;background:linear-gradient(transparent,#000c);z-index:2}
+.cap b{display:block;font-size:22px;line-height:1.15}
+.cap span{color:var(--gold2);font-weight:600;font-size:14px}
+.cap .mynote{position:absolute;right:16px;bottom:14px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:40px;font-weight:600;color:var(--gold2);line-height:1}
+.cap .mynote small{font-size:18px;color:#fff9}
+.heart{position:absolute;top:24px;right:12px;z-index:3;width:48px;height:48px;border-radius:50%;background:#0006;display:grid;place-items:center}
+.heart svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2}
+.heart[aria-pressed=true] svg{fill:var(--rose);stroke:var(--rose)}
+.navbtn{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;background:#0005;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:700}
+.navbtn.l{left:8px}.navbtn.r{right:8px}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.rate button{height:52px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:20px;font-weight:800}
+.rate button.on{background:var(--gold);border-color:var(--gold);color:#22140a;transform:scale(1.05)}
+.hint{text-align:center;color:var(--soft);font-size:13px;margin:10px 0 0}
+.out-l{transform:translateX(-120%) rotate(-8deg);opacity:0}
+.out-r{transform:translateX(120%) rotate(8deg);opacity:0}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:var(--card);border:2px solid transparent;padding:0;text-align:left}
+.tile img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.tile .tl{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 5px;background:linear-gradient(transparent,#000d);font-size:11px;font-weight:700;line-height:1.2}
+.tile .badge{position:absolute;top:5px;left:5px;min-width:26px;height:26px;border-radius:13px;background:var(--gold);color:#22140a;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0 6px}
+.tile .badge.ok{background:var(--ok)}
+.tile .hrt{position:absolute;top:6px;right:7px;color:var(--rose);font-size:16px}
+.tile.sel{border-color:var(--gold)}
+.tile.dim{opacity:.35}
+.tile:disabled{cursor:default}
+/* blocks */
+.sec{margin:18px 0 8px}
+.sec h2{font-size:30px;color:var(--gold2)}
+.sec p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.box h3{margin:0 0 8px;font-size:16px}
+.lock{display:inline-block;font-size:12px;font-weight:700;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;gap:10px;align-items:center}
+.row .pos{color:var(--soft);font-weight:800;text-align:right;font-size:14px}
+.row img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:var(--card)}
+.row b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--soft);font-size:12px}
+.track{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
+.track i{display:block;height:100%;background:var(--gold)}
+.row .v{font-weight:800;color:var(--gold2);font-size:16px;text-align:right}
+.row.me b{color:var(--gold2)}
+.winner{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;max-height:60vh;margin:8px auto 0}
+.winner img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.winner .cap h2{font-size:34px;color:var(--gold2)}
+.btn{min-height:50px;border-radius:14px;background:var(--gold);color:#22140a;font-weight:800;padding:12px 18px;width:100%}
+.btn.alt{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:none;border:1.5px solid var(--rose);color:var(--rose)}
+input.field{width:100%;font-size:18px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);margin:10px 0}
+.pin{letter-spacing:.5em;text-align:center;font-weight:800}
+.ol{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ol span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.ol span.ok{border-color:var(--ok);color:var(--ok)}
+.empty{color:var(--soft);font-size:14px;font-style:italic}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:20;background:#000b;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--bg2);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:30px;color:var(--gold2);margin-bottom:6px}
+.welcome{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 70% at 50% 0%,#4a2a3c,var(--bg) 70%);display:none;flex-direction:column;justify-content:center;padding:24px}
+.welcome.on{display:flex}
+.welcome h1{font-size:46px;color:var(--gold2)}
+.welcome p{color:var(--soft)}
+.strip{display:flex;gap:6px;margin:18px 0;overflow:hidden;border-radius:16px}
+.strip img{flex:1;height:140px;object-fit:cover;object-position:50% 15%;min-width:0}
+#qr{background:#fff;border-radius:16px;padding:14px;width:min(260px,70vw);margin:10px auto;display:block}
+#qr svg,#qr img{width:100%;height:auto;display:block}
+.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:var(--gold);color:#22140a;font-weight:800;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.urlbox{word-break:break-all;text-align:center;font-weight:700;color:var(--gold2);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Miss France 2027</h1>
+    <span class="live"><span class="dot" id="dot"></span><span id="liveTxt">connexion…</span></span>
+    <button class="ibtn" id="shareBtn" aria-label="Inviter des amis">Inviter</button>
+  </header>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs">
+    <button data-tab="noter"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Noter</button>
+    <button data-tab="pronos"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M5 5H3v2a4 4 0 0 0 4 4M19 5h2v2a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/></svg>Pronos</button>
+    <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+    <button data-tab="admin"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Admin</button>
+  </nav>
+</div>
+
+<div class="welcome" id="welcome">
+  <p class="serif" style="font-size:20px;color:var(--gold)">Samedi 12 décembre · 21h10</p>
+  <h1>La soirée Miss France 2027</h1>
+  <div class="strip" id="strip"></div>
+  <p>Note les 31 candidates à chaque étape, fais tes pronos et compare-toi à toute la bande en direct.</p>
+  <label for="pseudo" style="font-weight:700;margin-top:8px">Ton prénom</label>
+  <input class="field" id="pseudo" maxlength="20" autocomplete="given-name" placeholder="Ex. Léa">
+  <button class="btn" id="go">C'est parti</button>
+</div>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/* ---------- données ---------- */
+const N=M.length;
+const IMG=(i,k)=>{const m=M[i];return k===0?`https://miss-france.fr/media/optimized/${m[3]}-960.webp`:k===1?`https://miss-france.fr/media/optimized/${m[4]}-960.webp`:`https://photos.tf1.fr/1200/720/${m[5]}`};
+const THUMB=i=>`https://miss-france.fr/media/optimized/${M[i][3]}-320.webp`;
+const FIRST=i=>M[i][0].split(" ")[0];
+const ROUNDS=[{id:"imp",t:"1res impressions"},{id:"por",t:"Portraits"},{id:"cos",t:"Costumes"},{id:"mai",t:"Maillot"},{id:"dis",t:"Discours top 12"},{id:"que",t:"Questions top 5"}];
+const PLACES=["Miss France","1re dauphine","2e dauphine","3e dauphine","4e dauphine"];
+const CH="mf27-775d0f9b6b47";
+const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
+const ADMIN_CODE="0000";
+const LS="mf27-moi",LSO="mf27-officiel";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+
+/* ---------- état ---------- */
+const blankMe=()=>({id:Math.random().toString(36).slice(2,10),name:"",t:0,n:Object.fromEntries(ROUNDS.map(r=>[r.id,".".repeat(N)])),h:"0".repeat(N),p12:[],p5:[],pp:[]});
+const blankO=()=>({t:0,stage:"imp",top12:[],top5:[],podium:[]});
+let me=blankMe(),off=blankO();
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.id)me=Object.assign(blankMe(),s,{n:Object.assign(blankMe().n,s.n||{})})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(LSO));if(s)off=Object.assign(blankO(),s)}catch(e){}
+const players={};
+let tab="noter",round=off.stage&&ROUNDS.some(r=>r.id===off.stage)?off.stage:"imp",idx=0,photo=0,admin=sessionStorage.getItem("mf27-admin")==="1";
+const getN=(r,i,p=me)=>{const c=(p.n?.[r]||"")[i];return c==="X"?10:c>="1"&&c<="9"?+c:null};
+const setN=(r,i,v)=>{const s=me.n[r].split("");s[i]=v==null?".":v===10?"X":String(v);me.n[r]=s.join("")};
+const heart=(i,p=me)=>(p.h||"")[i]==="1";
+
+/* ---------- sync temps réel ---------- */
+const clients=[];let pubTimer=null,offTimer=null;
+function validIdx(a,max){return Array.isArray(a)?a.filter(x=>Number.isInteger(x)&&x>=0&&x<N).slice(0,max):[]}
+function cleanPlayer(p){
+  if(!p||typeof p!=="object"||typeof p.id!=="string")return null;
+  const n={};for(const r of ROUNDS){const s=typeof p.n?.[r.id]==="string"?p.n[r.id]:"";n[r.id]=(s+".".repeat(N)).slice(0,N).replace(/[^.1-9X]/g,".")}
+  return {id:p.id.slice(0,12),name:String(p.name||"?").slice(0,20),t:+p.t||0,n,h:(typeof p.h==="string"?p.h:"").replace(/[^01]/g,"0").padEnd(N,"0").slice(0,N),p12:validIdx(p.p12,12),p5:validIdx(p.p5,5),pp:validIdx(p.pp,5)};
+}
+function onMsg(topic,buf){
+  let d;try{d=JSON.parse(buf.toString())}catch(e){return}
+  if(topic===CH+"/o"){
+    if(!d||!(+d.t>off.t))return;
+    const prevStage=off.stage,prev=JSON.stringify([off.top12,off.top5,off.podium]);
+    off={t:+d.t,stage:ROUNDS.some(r=>r.id===d.stage)||d.stage==="res"?d.stage:"imp",top12:validIdx(d.top12,12),top5:validIdx(d.top5,5),podium:validIdx(d.podium,5)};
+    try{localStorage.setItem(LSO,JSON.stringify(off))}catch(e){}
+    if(off.stage!==prevStage){
+      if(ROUNDS.some(r=>r.id===off.stage)){toast("Étape en cours : "+ROUNDS.find(r=>r.id===off.stage).t);if(tab==="noter"&&!admin){round=off.stage;idx=firstTodo();photo=0}}
+      else if(off.stage==="res")toast("Les résultats arrivent !");
+    }
+    if(JSON.stringify([off.top12,off.top5,off.podium])!==prev)toast("Mise à jour officielle reçue");
+    refresh(true);return;
+  }
+  if(topic.startsWith(CH+"/p/")){
+    const p=cleanPlayer(d);if(!p||p.id===me.id)return;
+    if(!players[p.id]||players[p.id].t<p.t){players[p.id]=p;refresh(false)}
+  }
+}
+function connect(){
+  if(!window.mqtt){setLive();return}
+  for(const url of BROKERS){
+    try{
+      const c=mqtt.connect(url,{clientId:"mf27_"+Math.random().toString(16).slice(2,12),reconnectPeriod:4000,connectTimeout:10000,keepalive:30,clean:true});
+      c.on("connect",()=>{c.subscribe(CH+"/#",{qos:1});if(me.name)c.publish(CH+"/p/"+me.id,JSON.stringify(me),{retain:true,qos:1});if(admin&&off.t)c.publish(CH+"/o",JSON.stringify(off),{retain:true,qos:1});setLive()});
+      c.on("message",onMsg);c.on("close",setLive);c.on("offline",setLive);c.on("error",()=>{});
+      clients.push(c);
+    }catch(e){}
+  }
+}
+function setLive(){
+  const on=clients.some(c=>c.connected),n=Object.keys(players).length+(me.name?1:0);
+  $("#dot").classList.toggle("on",on);
+  $("#liveTxt").textContent=on?`en direct · ${n} joueur${n>1?"s":""}`:"hors ligne";
+}
+function saveMe(){
+  me.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}
+  clearTimeout(pubTimer);pubTimer=setTimeout(()=>{for(const c of clients)if(c.connected&&me.name)c.publish(CH+"/p/"+me.id,JSON.stringify(me),{retain:true,qos:1})},1200);
+}
+function saveOff(){
+  off.t=Date.now();try{localStorage.setItem(LSO,JSON.stringify(off))}catch(e){}
+  clearTimeout(offTimer);offTimer=setTimeout(()=>{for(const c of clients)if(c.connected)c.publish(CH+"/o",JSON.stringify(off),{retain:true,qos:1})},300);
+}
+
+/* ---------- pools ---------- */
+function pool(r){
+  if(r==="dis")return off.top12.length?off.top12:me.p12.length?me.p12:[...Array(N).keys()];
+  if(r==="que")return off.top5.length?off.top5:me.p5.length?me.p5:pool("dis");
+  return [...Array(N).keys()];
+}
+function firstTodo(){const p=pool(round);const k=p.findIndex(i=>getN(round,i)==null);return k<0?0:k}
+
+/* ---------- vue Noter ---------- */
+function vNoter(){
+  const p=pool(round);if(idx>=p.length)idx=0;
+  const i=p[idx],v=getN(round,i),done=p.filter(j=>getN(round,j)!=null).length;
+  const poolNote=round==="dis"&&!off.top12.length?(me.p12.length?"Ton top 12 prédit en attendant le vrai.":"Toutes les Miss, en attendant le top 12."):round==="que"&&!off.top5.length?(me.p5.length?"Ton top 5 prédit en attendant le vrai.":"En attendant le vrai top 5."):"";
+  return `<div class="view">
+  <div class="chips" role="group" aria-label="Étape">${ROUNDS.map(r=>`<button class="chip" data-round="${r.id}" aria-pressed="${r.id===round}">${r.t}${off.stage===r.id?'<span class="live-tag" title="en cours"></span>':""}</button>`).join("")}</div>
+  <div class="meta"><span>${idx+1} / ${p.length} · ${done} notée${done>1?"s":""}</span><button class="chip" data-act="grid" style="min-height:34px;padding:4px 12px">Voir toutes</button></div>
+  ${poolNote?`<p class="hint" style="margin:0 0 8px;text-align:left">${poolNote}</p>`:""}
+  <div class="stage" id="stage">
+   <div class="card" id="card">
+    ${[0,1,2].map(k=>`<img src="${IMG(i,k)}" alt="Photo ${k+1} de ${esc(M[i][0])}" class="${k===photo?"on":""}" loading="${k===photo?"eager":"lazy"}" draggable="false">`).join("")}
+    <div class="bars">${[0,1,2].map(k=>`<i class="${k===photo?"on":""}"></i>`).join("")}</div>
+    <button class="heart" data-act="heart" aria-pressed="${heart(i)}" aria-label="Coup de cœur"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-9C1.6 7.6 4 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8C20 4.5 22.4 7.6 21 11c-2 4.6-9 9-9 9z"/></svg></button>
+    <button class="navbtn l" data-act="prev" aria-label="Miss précédente">‹</button><button class="navbtn r" data-act="next" aria-label="Miss suivante">›</button>
+    <div class="cap"><b>${esc(M[i][0])}</b><span>Miss ${esc(M[i][1])}</span>${v!=null?`<span class="mynote">${v}<small>/10</small></span>`:""}</div>
+   </div>
+  </div>
+  <div class="rate" role="group" aria-label="Ta note">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-note="${n}" class="${v===n?"on":""}" aria-pressed="${v===n}">${n}</button>`).join("")}</div>
+  <p class="hint">Touche la photo pour la suivante · glisse la carte pour changer de Miss</p></div>`;
+}
+function go(d){
+  const p=pool(round),card=$("#card");
+  const next=()=>{idx=(idx+d+p.length)%p.length;photo=0;render();preload()};
+  if(card&&!matchMedia("(prefers-reduced-motion:reduce)").matches){card.style.transform="";card.classList.add(d>0?"out-l":"out-r");setTimeout(next,200)}else next();
+}
+function preload(){const p=pool(round);for(const d of [1,2]){const i=p[(idx+d)%p.length];for(const k of [0,1,2]){const im=new Image();im.referrerPolicy="no-referrer";im.src=IMG(i,k)}}}
+function bindCard(){
+  const st=$("#stage"),card=$("#card");if(!st)return;
+  let x0=0,y0=0,dx=0,drag=false,down=false,tgt=null;
+  st.addEventListener("pointerdown",e=>{down=true;drag=false;dx=0;x0=e.clientX;y0=e.clientY;tgt=e.target;card.style.transition="none"});
+  st.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(!drag&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){drag=true;try{st.setPointerCapture(e.pointerId)}catch(_){}}if(drag)card.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`});
+  const end=e=>{if(!down)return;down=false;card.style.transition="";
+    if(drag){if(Math.abs(dx)>70)go(dx<0?1:-1);else card.style.transform="";return}
+    if(tgt&&tgt.closest("button"))return;
+    const r=card.getBoundingClientRect();photo=(photo+(e.clientX-r.left<r.width/3?2:1))%3;
+    card.querySelectorAll("img").forEach((im,k)=>im.classList.toggle("on",k===photo));
+    card.querySelectorAll(".bars i").forEach((b,k)=>b.classList.toggle("on",k===photo));};
+  st.addEventListener("pointerup",end);st.addEventListener("pointercancel",()=>{down=false;card.style.transition="";card.style.transform=""});
+}
+function gridSheet(){
+  const p=pool(round);
+  openSheet(`<h2>${ROUNDS.find(r=>r.id===round).t}</h2><p class="hint" style="text-align:left;margin:0 0 12px">Touche une Miss pour la noter.</p>
+  <div class="grid">${p.map((i,k)=>{const v=getN(round,i);return `<button class="tile" data-jump="${k}"><img src="${THUMB(i)}" alt="" loading="lazy">${v!=null?`<span class="badge">${v}</span>`:""}${heart(i)?'<span class="hrt">♥</span>':""}<span class="tl">${esc(FIRST(i))}<br>${esc(M[i][1])}</span></button>`}).join("")}</div>`);
+}
+
+/* ---------- vue Pronos ---------- */
+function picker(kind,list,sel,locked,real){
+  return `<div class="grid">${list.map(i=>{const k=sel.indexOf(i),ok=real&&real.includes(i);return `<button class="tile ${k>=0?"sel":""} ${locked&&k<0?"dim":""}" data-pick="${kind}|${i}" ${locked?"disabled":""} aria-pressed="${k>=0}"><img src="${THUMB(i)}" alt="" loading="lazy">${k>=0?`<span class="badge ${ok?"ok":""}">${kind==="pp"||kind==="opod"?k+1:kind==="o12"||kind==="o5"?"✓":k+1}</span>`:""}<span class="tl">${esc(FIRST(i))}<br>${esc(M[i][1])}</span></button>`}).join("")}</div>`;
+}
+const names=a=>a.map(i=>esc(FIRST(i)+" ("+M[i][1]+")"));
+function vPronos(){
+  const all=[...Array(N).keys()];
+  const l12=!!off.top12.length,l5=!!off.top5.length,lp=!!off.podium.length;
+  const g12=me.p12.filter(i=>off.top12.includes(i)).length,g5=me.p5.filter(i=>off.top5.includes(i)).length;
+  const pool5=off.top12.length?off.top12:me.p12.length?me.p12:all;
+  const poolP=off.top5.length?off.top5:me.p5.length?me.p5:pool5;
+  return `<div class="view">
+  <div class="sec"><h2>Mon top 12</h2><p>${l12?`Verrouillé : ${g12}/12 bonnes réponses.`:`Touche 12 Miss dans ton ordre de préférence · ${me.p12.length}/12`}</p></div>
+  ${picker("p12",all,me.p12,l12,off.top12)}
+  <div class="sec"><h2>Mon top 5</h2><p>${l5?`Verrouillé : ${g5}/5 bonnes réponses.`:`Choisis 5 Miss${off.top12.length?" parmi le vrai top 12":me.p12.length?" parmi ton top 12":""} · ${me.p5.length}/5`}</p></div>
+  ${picker("p5",pool5,me.p5,l5,off.top5)}
+  <div class="sec"><h2>Mon podium</h2><p>${lp?"Verrouillé.":"Touche d'abord ta Miss France, puis ses dauphines dans l'ordre."}</p></div>
+  ${me.pp.length?`<div class="box"><div class="rows">${me.pp.map((i,k)=>`<div class="row"><span class="pos">${k+1}</span><img src="${THUMB(i)}" alt=""><div><b>${esc(M[i][0])}</b><small>${PLACES[k]}${lp?off.podium[k]===i?" · ✓ bien vu":" · raté":""}</small></div><span></span></div>`).join("")}</div></div>`:""}
+  ${picker("pp",poolP,me.pp,lp,null)}
+  </div>`;
+}
+
+/* ---------- vue Stats ---------- */
+let statRound="all";
+function everyone(){return [me,...Object.values(players)].filter(p=>p.name)}
+function avgs(r){
+  const ps=everyone();
+  return [...Array(N).keys()].map(i=>{let s=0,c=0;for(const p of ps){const rs=r==="all"?ROUNDS.map(x=>x.id):[r];for(const x of rs){const v=getN(x,i,p);if(v!=null){s+=v;c++}}}return {i,a:c?s/c:null,c}}).filter(o=>o.a!=null).sort((a,b)=>b.a-a.a);
+}
+function score(p){
+  let s=0;s+=p.p12.filter(i=>off.top12.includes(i)).length;s+=2*p.p5.filter(i=>off.top5.includes(i)).length;
+  p.pp.forEach((i,k)=>{if(off.podium[k]===i)s+=k===0?5:3});return s;
+}
+function vStats(){
+  const ps=everyone(),A=avgs(statRound),w=off.podium[0];
+  const hearts=[...Array(N).keys()].map(i=>({i,c:ps.filter(p=>heart(i,p)).length})).filter(o=>o.c).sort((a,b)=>b.c-a.c).slice(0,5);
+  const mf={};ps.forEach(p=>{if(p.pp[0]!=null)mf[p.pp[0]]=(mf[p.pp[0]]||0)+1});
+  const mfl=Object.entries(mf).map(([i,c])=>({i:+i,c})).sort((a,b)=>b.c-a.c).slice(0,5);
+  const hasRes=off.top12.length||off.top5.length||off.podium.length;
+  const board=ps.map(p=>({p,s:score(p),n:ROUNDS.reduce((a,r)=>a+p.n[r.id].replace(/\./g,"").length,0)})).sort((a,b)=>hasRes?b.s-a.s:b.n-a.n);
+  return `<div class="view">
+  ${w!=null?`<div class="winner"><img src="${IMG(w,0)}" alt="${esc(M[w][0])}"><div class="cap"><span>Miss France 2027</span><h2>${esc(M[w][0])}</h2><span>Miss ${esc(M[w][1])}</span></div></div>`:""}
+  ${hasRes?`<div class="box"><h3>Résultats officiels</h3>
+    ${off.podium.length?`<div class="rows">${off.podium.map((i,k)=>`<div class="row"><span class="pos">${k+1}</span><img src="${THUMB(i)}" alt=""><div><b>${esc(M[i][0])}</b><small>${PLACES[k]} · Miss ${esc(M[i][1])}</small></div><span></span></div>`).join("")}</div>`:""}
+    ${off.top5.length?`<p style="margin:12px 0 4px;font-weight:700;font-size:14px">Top 5</p><div class="ol">${names(off.top5).map(n=>`<span>${n}</span>`).join("")}</div>`:""}
+    ${off.top12.length?`<p style="margin:12px 0 4px;font-weight:700;font-size:14px">Top 12</p><div class="ol">${names(off.top12).map(n=>`<span>${n}</span>`).join("")}</div>`:""}</div>`:""}
+  <div class="sec"><h2>Classement des joueurs</h2><p>${hasRes?"Points de pronos : +1 par Miss du top 12 trouvée, +2 pour le top 5, +3 par place exacte du podium, +5 pour la Miss France.":"Les points s'afficheront avec les résultats officiels. En attendant : nombre de notes données."}</p></div>
+  <div class="box"><div class="rows">${board.map((b,k)=>`<div class="row ${b.p.id===me.id?"me":""}"><span class="pos">${k+1}</span><span class="serif" style="font-size:24px;color:var(--gold);text-align:center">${esc(b.p.name[0]||"?").toUpperCase()}</span><div><b>${esc(b.p.name)}${b.p.id===me.id?" (toi)":""}</b><small>${b.n} notes${b.p.pp[0]!=null?" · voit "+esc(FIRST(b.p.pp[0]))+" gagner":""}</small></div><span class="v">${hasRes?b.s+" pts":""}</span></div>`).join("")||'<p class="empty">Personne pour l\'instant.</p>'}</div></div>
+  <div class="sec"><h2>Les notes du groupe</h2><p>Moyenne de toutes les notes de la bande.</p></div>
+  <div class="chips">${[{id:"all",t:"Toutes étapes"},...ROUNDS].map(r=>`<button class="chip" data-sround="${r.id}" aria-pressed="${r.id===statRound}">${r.t}</button>`).join("")}</div>
+  <div class="box">${A.length?`<div class="rows">${A.map((o,k)=>`<div class="row"><span class="pos">${k+1}</span><img src="${THUMB(o.i)}" alt=""><div><b>${esc(M[o.i][0])}</b><small>Miss ${esc(M[o.i][1])} · ${o.c} note${o.c>1?"s":""}</small><div class="track"><i style="width:${o.a*10}%"></i></div></div><span class="v">${o.a.toFixed(1)}</span></div>`).join("")}</div>`:'<p class="empty">Pas encore de notes pour cette étape.</p>'}</div>
+  <div class="sec"><h2>Coups de cœur</h2></div>
+  <div class="box">${hearts.length?`<div class="rows">${hearts.map(o=>`<div class="row"><span class="pos" style="color:var(--rose)">♥</span><img src="${THUMB(o.i)}" alt=""><div><b>${esc(M[o.i][0])}</b><small>Miss ${esc(M[o.i][1])}</small></div><span class="v">${o.c}</span></div>`).join("")}</div>`:'<p class="empty">Aucun cœur pour l\'instant.</p>'}</div>
+  <div class="sec"><h2>Qui sera Miss France ?</h2><p>Les pronos du groupe.</p></div>
+  <div class="box">${mfl.length?`<div class="rows">${mfl.map(o=>`<div class="row"><span class="pos">${o.i===w?"✓":""}</span><img src="${THUMB(o.i)}" alt=""><div><b>${esc(M[o.i][0])}</b><div class="track"><i style="width:${o.c/ps.length*100}%"></i></div></div><span class="v">${o.c}</span></div>`).join("")}</div>`:'<p class="empty">Aucun pronostic de podium pour l\'instant.</p>'}</div>
+  </div>`;
+}
+
+/* ---------- vue Admin ---------- */
+function vAdmin(){
+  if(!admin)return `<div class="view"><div class="sec"><h2>Espace admin</h2><p>Pour saisir les résultats officiels en direct. Ils s'affichent chez tout le monde.</p></div>
+   <label for="pin" style="font-weight:700">Code</label><input class="field pin" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><button class="btn" data-act="login">Entrer</button></div>`;
+  const all=[...Array(N).keys()];
+  return `<div class="view">
+  <div class="sec"><h2>Étape en cours</h2><p>Chez tout le monde, l'onglet Noter passe sur cette étape.</p></div>
+  <div class="chips">${[...ROUNDS,{id:"res",t:"Résultats"}].map(r=>`<button class="chip" data-stage="${r.id}" aria-pressed="${off.stage===r.id}">${r.t}</button>`).join("")}</div>
+  <div class="sec"><h2>Vrai top 12</h2><p>Touche les 12 Miss annoncées · ${off.top12.length}/12</p></div>
+  ${picker("o12",all,off.top12,false,null)}
+  <div class="sec"><h2>Vrai top 5</h2><p>${off.top12.length?"Parmi le top 12":"Saisis d'abord le top 12"} · ${off.top5.length}/5</p></div>
+  ${off.top12.length?picker("o5",off.top12,off.top5,false,null):""}
+  <div class="sec"><h2>Classement final</h2><p>${off.top5.length?"Touche la Miss France, puis les dauphines dans l'ordre.":"Saisis d'abord le top 5"} · ${off.podium.length}/5</p></div>
+  ${off.top5.length?picker("opod",off.top5,off.podium,false,null):""}
+  <div class="box" style="display:grid;gap:10px"><button class="btn danger" data-act="resetOff">Effacer les résultats officiels</button><button class="btn alt" data-act="logout">Quitter le mode admin</button></div>
+  </div>`;
+}
+
+/* ---------- rendu ---------- */
+function render(){
+  const y=$("#main").scrollTop;
+  $("#main").innerHTML=tab==="noter"?vNoter():tab==="pronos"?vPronos():tab==="stats"?vStats():vAdmin();
+  document.querySelectorAll("#tabs button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.tab===tab));
+  if(tab==="noter")bindCard();
+  if(render.keep)$("#main").scrollTop=y;render.keep=false;
+  setLive();
+}
+function refresh(official){setLive();if(tab==="stats"||((tab==="pronos"||tab==="admin")&&official)||(tab==="noter"&&official)){render.keep=true;render()}}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)}
+function openSheet(h){$("#sheet").innerHTML=h+'<button class="btn alt" data-act="close" style="margin-top:14px">Fermer</button>';$("#ov").classList.add("on")}
+function closeSheet(){$("#ov").classList.remove("on")}
+
+/* ---------- événements ---------- */
+function toggleIn(arr,i,max,label){const k=arr.indexOf(i);if(k>=0){arr.splice(k,1);return true}if(arr.length>=max){toast(`Déjà ${max} : retire-en une d'abord`);return false}arr.push(i);return true}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset;
+  if(d.tab){tab=d.tab;if(tab==="noter"&&!admin&&ROUNDS.some(r=>r.id===off.stage)&&round!==off.stage){round=off.stage;idx=firstTodo()}photo=0;$("#main").scrollTop=0;render();return}
+  if(d.round){round=d.round;idx=firstTodo();photo=0;render();preload();return}
+  if(d.note){
+    const p=pool(round),i=p[idx],v=+d.note;setN(round,i,getN(round,i)===v?null:v);saveMe();
+    document.querySelectorAll(".rate button").forEach(x=>{const on=+x.dataset.note===getN(round,i);x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
+    if(getN(round,i)!=null){const cap=$(".cap");let mn=cap.querySelector(".mynote");if(!mn){mn=document.createElement("span");mn.className="mynote";cap.appendChild(mn)}mn.innerHTML=v+"<small>/10</small>";
+      setTimeout(()=>{if(tab!=="noter")return;const k=p.findIndex((j,kk)=>kk>idx&&getN(round,j)==null),k2=k<0?p.findIndex(j=>getN(round,j)==null):k;
+        if(k2<0||k2===idx){if(idx<p.length-1)go(1);else{toast("Étape terminée, bravo !");render()}}else go(k2-idx)},350)}
+    else render();
+    return;
+  }
+  if(d.act==="heart"){const i=pool(round)[idx],s=me.h.split("");s[i]=s[i]==="1"?"0":"1";me.h=s.join("");b.setAttribute("aria-pressed",s[i]==="1");saveMe();return}
+  if(d.act==="prev"){go(-1);return}
+  if(d.act==="next"){go(1);return}
+  if(d.act==="grid"){gridSheet();return}
+  if(d.jump!=null){idx=+d.jump;photo=0;closeSheet();render();return}
+  if(d.act==="close"){closeSheet();return}
+  if(d.pick){
+    const [kind,s]=d.pick.split("|"),i=+s;
+    if(kind==="p12"){if(toggleIn(me.p12,i,12)){me.p5=me.p5.filter(x=>me.p12.includes(x)||off.top12.length);saveMe()}}
+    else if(kind==="p5"){if(toggleIn(me.p5,i,5))saveMe()}
+    else if(kind==="pp"){if(toggleIn(me.pp,i,5))saveMe()}
+    else if(kind==="o12"){if(toggleIn(off.top12,i,12)){off.top5=off.top5.filter(x=>off.top12.includes(x));off.podium=off.podium.filter(x=>off.top5.includes(x));saveOff()}}
+    else if(kind==="o5"){if(toggleIn(off.top5,i,5)){off.podium=off.podium.filter(x=>off.top5.includes(x));saveOff()}}
+    else if(kind==="opod"){if(toggleIn(off.podium,i,5))saveOff()}
+    render.keep=true;render();return;
+  }
+  if(d.sround){statRound=d.sround;render.keep=true;render();return}
+  if(d.stage){off.stage=d.stage;saveOff();render.keep=true;render();toast("Étape envoyée à tout le monde");return}
+  if(d.act==="login"){if($("#pin").value===ADMIN_CODE){admin=true;sessionStorage.setItem("mf27-admin","1");render();toast("Mode admin activé")}else toast("Code incorrect");return}
+  if(d.act==="logout"){admin=false;sessionStorage.removeItem("mf27-admin");render();return}
+  if(d.act==="resetOff"){openSheet(`<h2>Effacer les résultats ?</h2><p>Top 12, top 5 et classement officiels seront vidés chez tout le monde.</p><button class="btn danger" data-act="resetOk">Oui, effacer</button>`);return}
+  if(d.act==="resetOk"){off={...blankO(),stage:off.stage};saveOff();closeSheet();render();return}
+  if(b.id==="shareBtn"){shareSheet();return}
+  if(b.id==="go"){const v=$("#pseudo").value.trim();if(!v){$("#pseudo").focus();return}me.name=v.slice(0,20);saveMe();$("#welcome").classList.remove("on");render();preload();return}
+  if(d.act==="rename"){closeSheet();$("#pseudo").value=me.name;$("#welcome").classList.add("on");return}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.id==="pseudo")$("#go").click();
+  if(e.key==="Enter"&&e.target.id==="pin")document.querySelector('[data-act="login"]').click();
+  if(tab==="noter"&&!$("#ov").classList.contains("on")&&!$("#welcome").classList.contains("on")&&e.target.tagName!=="INPUT"){if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)}
+});
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet()});
+function shareSheet(){
+  const url=location.href.split("#")[0];let svg="";
+  try{const q=qrcode(0,"M");q.addData(url);q.make();svg=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
+  openSheet(`<h2>Invite la bande</h2><p class="hint" style="text-align:left">Fais scanner ce QR code ou envoie le lien. Pas besoin de compte.</p><div id="qr">${svg}</div><p class="urlbox">${esc(url)}</p>
+  <button class="btn" data-act="copy">Copier le lien</button><p class="hint">Tu joues en tant que <b>${esc(me.name)}</b> · <button class="chip" data-act="rename" style="min-height:32px;padding:2px 10px">changer</button></p>`);
+}
+document.addEventListener("click",e=>{const b=e.target.closest('[data-act="copy"]');if(!b)return;const url=location.href.split("#")[0];
+  (navigator.share?navigator.share({title:"Soirée Miss France 2027",url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>toast("Lien copié"),()=>toast(url)))});
+
+/* ---------- démarrage ---------- */
+$("#strip").innerHTML=[0,8,12,26].map(i=>`<img src="${THUMB(i)}" alt="">`).join("");
+if(!me.name)$("#welcome").classList.add("on");
+idx=firstTodo();
+render();preload();connect();
+}
+</script>
+</body>
+</html>
