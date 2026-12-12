@@ -133,7 +133,7 @@ main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position
 .wait p{color:var(--soft)}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);margin:18px auto;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.ov{position:fixed;inset:0;z-index:20;background:#000c;display:none;align-items:flex-end;justify-content:center}
+.ov{position:fixed;inset:0;z-index:35;background:#000c;display:none;align-items:flex-end;justify-content:center}
 .ov.on{display:flex}
 .sheet{background:var(--bg2);width:100%;max-width:600px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .sheet h2{font-size:28px;color:var(--gold2);margin-bottom:8px}
@@ -546,7 +546,7 @@ document.addEventListener("keydown",e=>{
 });
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet()});
 function others(){return Object.values(players).filter(visible).map(playerData).filter(p=>p.name&&p.id!==me.id)}
-function renderKnown(){if(!$("#welcome").classList.contains("on"))return;const ps=others().sort((a,b)=>a.name.localeCompare(b.name));$("#known").hidden=!ps.length;const dup=n=>ps.filter(x=>norm(x.name)===norm(n)).length>1;$("#knownList").innerHTML=ps.map(p=>`<button data-claim="${p.id}">${esc(p.name)}${dup(p.name)?` · étape ${p.s+1}`:""}</button>`).join("")}
+function renderKnown(){if(!$("#welcome").classList.contains("on"))return;const ps=others().sort((a,b)=>a.name.localeCompare(b.name));$("#known").hidden=!ps.length;const dup=n=>ps.filter(x=>norm(x.name)===norm(n)).length>1;$("#knownList").innerHTML=ps.map(p=>`<button data-claim="${p.id}" data-sure="1">${esc(p.name)}${dup(p.name)?` · étape ${p.s+1}`:""}</button>`).join("")}
 function startNew(v){me.name=v.slice(0,20);save();$("#welcome").classList.remove("on");render()}
 function claim(p){const k=off.kick[p.id];me=Object.assign(blankMe(p.id,p.name),JSON.parse(JSON.stringify(p)),{kt:k?k.t:0});delete players[p.id];idx=Math.max(0,ALL.findIndex(i=>getN("imp",i)==null));view="flow";closeSheet();$("#welcome").classList.remove("on");save();render();toast("Partie retrouvée, bon retour "+me.name+" !")}
 function shareSheet(){
