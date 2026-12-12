@@ -494,7 +494,7 @@ document.addEventListener("click",e=>{
   if(d.open!=null){openMiss(+d.open);return}
   if(d.gn){const [i,v]=d.gn.split("|").map(Number);setN(st.id,i,getN(st.id,i)===v?null:v);save();const nv=getN(st.id,i);
     document.querySelectorAll("#sheet .rate button").forEach(x=>x.classList.toggle("on",+x.dataset.gn.split("|")[1]===nv));
-    setTimeout(()=>{closeSheet();const t=document.querySelector(`#grid [data-open="${i}"]`);if(t){t.outerHTML=tile(i,st);filter()}const p=poolOf(st);dockCount(p.filter(j=>getN(st.id,j)!=null).length,p.length,"Valider l'épreuve")},220);return}
+    setTimeout(()=>{closeSheet();const f=$("#find");if(f&&f.value){f.value="";filter()}const t=document.querySelector(`#grid [data-open="${i}"]`);if(t){t.outerHTML=tile(i,st);filter()}const p=poolOf(st);dockCount(p.filter(j=>getN(st.id,j)!=null).length,p.length,"Valider l'épreuve")},220);return}
   if(d.pk){const [k,s]=d.pk.split("|"),i=+s,pr=me.pr[st.id],max=k==="t12"?12:5;
     if(toggle(pr[k],i,max)){if(k==="t12"){pr.t5=pr.t5.filter(x=>pr.t12.includes(x));pr.pod=pr.pod.filter(x=>pr.t5.includes(x))}if(k==="t5"&&st.parts.includes("t5"))pr.pod=pr.pod.filter(x=>pr.t5.includes(x));save()}
     render.keep=true;render();return}
