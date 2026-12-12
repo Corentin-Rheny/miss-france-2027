@@ -531,7 +531,7 @@ document.addEventListener("click",e=>{
   if(b.id==="shareBtn"){shareSheet();return}
   if(b.id==="go"){const v=$("#pseudo").value.trim();if(!v){$("#pseudo").focus();return}
     const same=others().filter(p=>norm(p.name.trim())===norm(v));
-    if(same.length){openSheet(`<h2>Te revoilà ?</h2><p style="color:var(--soft)">Une partie existe déjà au nom de <b>${esc(v)}</b>.</p>${same.map(p=>`<button class="btn" data-claim="${p.id}" style="margin-bottom:10px">Oui, reprendre ma partie (étape ${p.s+1}/${STEPS.length})</button>`).join("")}<button class="btn alt" data-act="newPlayer">Non, je suis un·e autre ${esc(v)}</button>`);return}
+    if(same.length){openSheet(`<h2>Te revoilà ?</h2><p style="color:var(--soft)">Une partie existe déjà au nom de <b>${esc(v)}</b>.</p>${same.map(p=>`<button class="btn" data-claim="${p.id}" data-sure="1" style="margin-bottom:10px">Oui, reprendre ma partie (étape ${p.s+1}/${STEPS.length})</button>`).join("")}<button class="btn alt" data-act="newPlayer">Non, je suis un·e autre ${esc(v)}</button>`);return}
     startNew(v);return}
   if(d.act==="newPlayer"){closeSheet();startNew($("#pseudo").value.trim());return}
   if(d.claim){const p=players[d.claim];if(!p){toast("Partie introuvable, réessaie");return}
@@ -546,7 +546,7 @@ document.addEventListener("keydown",e=>{
 });
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet()});
 function others(){return Object.values(players).filter(visible).map(playerData).filter(p=>p.name&&p.id!==me.id)}
-function renderKnown(){if(!$("#welcome").classList.contains("on"))return;const ps=others().sort((a,b)=>a.name.localeCompare(b.name));$("#known").hidden=!ps.length;$("#knownList").innerHTML=ps.map(p=>`<button data-claim="${p.id}">${esc(p.name)}</button>`).join("")}
+function renderKnown(){if(!$("#welcome").classList.contains("on"))return;const ps=others().sort((a,b)=>a.name.localeCompare(b.name));$("#known").hidden=!ps.length;const dup=n=>ps.filter(x=>norm(x.name)===norm(n)).length>1;$("#knownList").innerHTML=ps.map(p=>`<button data-claim="${p.id}">${esc(p.name)}${dup(p.name)?` · étape ${p.s+1}`:""}</button>`).join("")}
 function startNew(v){me.name=v.slice(0,20);save();$("#welcome").classList.remove("on");render()}
 function claim(p){const k=off.kick[p.id];me=Object.assign(blankMe(p.id,p.name),JSON.parse(JSON.stringify(p)),{kt:k?k.t:0});delete players[p.id];idx=Math.max(0,ALL.findIndex(i=>getN("imp",i)==null));view="flow";closeSheet();$("#welcome").classList.remove("on");save();render();toast("Partie retrouvée, bon retour "+me.name+" !")}
 function shareSheet(){
