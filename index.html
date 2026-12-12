@@ -21,7 +21,7 @@ button:disabled{cursor:default}
 h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;line-height:1.05;margin:0}
 .app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
 header{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-header h1{font-size:19px;flex:1;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{font-size:17px;flex:1;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--soft);font-weight:700;white-space:nowrap;margin-right:2px}
 .dot{width:8px;height:8px;border-radius:50%;background:#777;flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 0 4px #4cd39a33}
@@ -166,6 +166,7 @@ input.field{width:100%;font-size:18px;padding:14px 16px;border-radius:14px;borde
   <header>
     <h1>Miss France 2027</h1>
     <span class="live"><span class="dot" id="dot"></span><span id="liveTxt">…</span></span>
+    <button class="ibtn" id="meBtn" aria-label="Changer de joueur"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
     <button class="ibtn" id="rankBtn" aria-label="Classement"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
     <button class="ibtn" id="shareBtn" aria-label="Inviter des amis"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg></button>
     <button class="ibtn" id="adminBtn" aria-label="Espace admin"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
@@ -529,6 +530,8 @@ document.addEventListener("click",e=>{
   if(d.act==="resetOff"){openSheet(`<h2>Effacer les résultats officiels ?</h2><p style="color:var(--soft)">Top 12, top 5, podium et paris seront vidés chez tout le monde.</p><button class="btn danger" data-act="resetOk">Oui, effacer</button>`);return}
   if(d.act==="resetOk"){const k=off.kick;off=blankO();off.kick=k;saveOff();closeSheet();render();return}
   if(b.id==="shareBtn"){shareSheet();return}
+  if(b.id==="meBtn"){openSheet(`<h2>${esc(me.name)}</h2><p style="color:var(--soft)">Tu peux revenir à l'écran de connexion pour changer de joueur. Ta partie reste sauvegardée : touche ton prénom pour la reprendre.</p><button class="btn" data-act="logoutMe">Retour à la connexion</button>`);return}
+  if(d.act==="logoutMe"){flush();const old=cleanPlayer(JSON.parse(JSON.stringify(me)));if(old)players[old.id]=old;me=blankMe();try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}view="flow";idx=0;closeSheet();$("#pseudo").value="";$("#welcome").classList.add("on");renderKnown();render();return}
   if(b.id==="go"){const v=$("#pseudo").value.trim();if(!v){$("#pseudo").focus();return}
     const same=others().filter(p=>norm(p.name.trim())===norm(v));
     if(same.length){openSheet(`<h2>Te revoilà ?</h2><p style="color:var(--soft)">Une partie existe déjà au nom de <b>${esc(v)}</b>.</p>${same.map(p=>`<button class="btn" data-claim="${p.id}" data-sure="1" style="margin-bottom:10px">Oui, reprendre ma partie (étape ${p.s+1}/${STEPS.length})</button>`).join("")}<button class="btn alt" data-act="newPlayer">Non, je suis un·e autre ${esc(v)}</button>`);return}
