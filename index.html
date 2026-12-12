@@ -155,7 +155,7 @@ input.field{width:100%;font-size:18px;padding:14px 16px;border-radius:14px;borde
 .urlbox{word-break:break-all;text-align:center;font-weight:700;color:var(--gold2);font-size:14px}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:var(--gold);color:#22140a;font-weight:800;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
-.plr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.plr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .plr b{display:block;font-size:14px}
 .plr small{color:var(--soft);font-size:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -260,7 +260,7 @@ function cleanPlayer(p){
   const pr=blankPr();for(const k in pr){const x=p.pr?.[k]||{};pr[k]={t12:vIdx(x.t12,12),t5:vIdx(x.t5,5),pod:vIdx(x.pod,5)}}
   return {id:p.id.slice(0,12),name:String(p.name||"?").slice(0,20),t:+p.t||0,s:Math.max(0,Math.min(STEPS.length-1,+p.s||0)),n,pr,q:cleanQ(p.q)};
 }
-function cleanKick(k){const o={};if(k&&typeof k==="object")for(const id in k){const x=k[id];if(x&&(x.m==="del"||x.m==="reset")&&+x.t)o[String(id).slice(0,12)]={m:x.m,t:+x.t}}return o}
+function cleanKick(k){const o={};if(k&&typeof k==="object")for(const id in k){const x=k[id];if(x&&(x.m==="del"||x.m==="reset"||x.m==="step")&&+x.t)o[String(id).slice(0,12)]={m:x.m,t:+x.t,s:Math.max(0,Math.min(STEPS.length-1,+x.s||0))}}return o}
 function onMsg(topic,buf){
   let d;try{d=JSON.parse(buf.toString())}catch(e){return}
   if(topic===CH+"/o"){
@@ -279,11 +279,12 @@ function onMsg(topic,buf){
 function applyKick(){
   const k=off.kick[me.id];if(!k||k.t<=(me.kt||0))return false;
   if(k.m==="del"){me=blankMe();me.kt=k.t;save();$("#pseudo").value="";$("#welcome").classList.add("on");toast("L'admin t'a retiré du jeu")}
+  else if(k.m==="step"){if(me.s>k.s)me.s=k.s;me.kt=k.t;save();toast("L'admin t'a ramené·e à l'étape « "+STEPS[me.s].t+" »")}
   else{me=blankMe(me.id,me.name);me.kt=k.t;save();toast("L'admin a remis tes réponses à zéro")}
   view="flow";idx=0;closeSheet();render();return true;
 }
 const visible=p=>{const k=off.kick[p.id];return !(k&&k.m==="del"&&k.t>=p.t)};
-function playerData(p){const k=off.kick[p.id];return k&&k.m==="reset"&&k.t>=p.t?blankMe(p.id,p.name):p}
+function playerData(p){const k=off.kick[p.id];if(!k||k.t<p.t)return p;if(k.m==="reset")return blankMe(p.id,p.name);if(k.m==="step"&&p.s>k.s)return Object.assign({},p,{s:k.s});return p}
 function startSync(){
   if(!window.mqtt)return;
   for(const url of BROKERS){try{
@@ -444,8 +445,8 @@ function vAdmin(){
   <div class="sec"><h2>4. Résultats des paris fous</h2></div>${PARIS.map(Q=>pariRow(Q,off.qa,"a")).join("")}
   <div class="sec"><h2>5. Révéler</h2><p>Envoie tout le monde sur le classement final.</p></div>
   <button class="btn" data-act="reveal">${off.rev?"Résultats révélés ✓ (toucher pour annuler)":"Révéler les résultats"}</button>
-  <div class="sec"><h2>6. Joueurs</h2><p>« Zéro » efface ses notes, pronos et paris. « Suppr. » le retire du jeu.</p></div>
-  <div class="box">${ps.map(p=>`<div class="plr"><div><b>${esc(p.name)}${p.id===me.id?" (toi)":""}</b><small>étape ${p.s+1}/${STEPS.length} · ${STEPS[p.s].t}</small></div><button class="sbtn" data-kick="reset|${p.id}">Zéro</button><button class="sbtn r" data-kick="del|${p.id}">Suppr.</button></div>`).join("")||'<p class="empty">Aucun joueur.</p>'}</div>
+  <div class="sec"><h2>6. Joueurs</h2><p>« Étape » renvoie un joueur à une étape précédente (ses réponses sont gardées et redeviennent modifiables). « Zéro » efface tout. « Suppr. » retire un compte, par exemple un doublon.</p></div>
+  <div class="box">${[...ps].sort((a,b)=>norm(a.name).localeCompare(norm(b.name))||b.s-a.s).map(p=>{const dup=ps.filter(x=>norm(x.name.trim())===norm(p.name.trim())).length>1;return `<div class="plr"><div><b>${esc(p.name)}${p.id===me.id?" (toi)":""}${dup?' <span style="color:var(--rose);font-size:12px">· doublon</span>':""}</b><small>étape ${p.s+1}/${STEPS.length} · ${STEPS[p.s].t}${dup?` · ${ALL.filter(i=>getN("imp",i,p)!=null).length} notes`:""}</small></div><div style="display:flex;gap:6px"><button class="sbtn" data-stepto="${p.id}" ${p.s?"":"disabled"}>Étape</button><button class="sbtn" data-kick="reset|${p.id}">Zéro</button><button class="sbtn r" data-kick="del|${p.id}">Suppr.</button></div></div>`}).join("")||'<p class="empty">Aucun joueur.</p>'}</div>
   <div class="box" style="display:grid;gap:10px"><button class="btn danger" data-act="resetOff">Effacer les résultats officiels</button><button class="btn alt" data-act="logout">Quitter le mode admin</button></div>
   </div>`;
 }
@@ -524,6 +525,11 @@ document.addEventListener("click",e=>{
   if(d.act==="reveal"){off.rev=!off.rev;saveOff();render.keep=true;render();toast(off.rev?"Résultats révélés à tout le monde":"Révélation annulée");return}
   if(d.kick){const [m,id]=d.kick.split("|"),p=id===me.id?me:players[id];
     openSheet(`<h2>${m==="del"?"Supprimer":"Remettre à zéro"} ${esc(p?.name||"ce joueur")} ?</h2><p style="color:var(--soft)">${m==="del"?"Il disparaît du classement et revient à l'écran d'accueil.":"Toutes ses notes, pronos et paris sont effacés ; il reprend au début."}</p><button class="btn danger" data-kickok="${m}|${id}">Confirmer</button>`);return}
+  if(d.stepto){const id=d.stepto,p=id===me.id?me:playerData(players[id]||{});if(!p.name)return;
+    openSheet(`<h2>Ramener ${esc(p.name)} à…</h2><p style="color:var(--soft)">Actuellement : étape ${p.s+1} · ${STEPS[p.s].t}. Ses réponses sont gardées.</p>${STEPS.slice(0,p.s).map((s,k)=>`<button class="btn alt" data-stepok="${id}|${k}" style="margin-bottom:8px">${k+1}. ${s.t}</button>`).join("")}`);return}
+  if(d.stepok){const [id,s]=d.stepok.split("|"),k=+s,t=Date.now();off.kick[id]={m:"step",t,s:k};saveOff();
+    if(id!==me.id&&players[id]){const z=Object.assign({},players[id],{s:Math.min(players[id].s,k),t});players[id]=z;pub(CH+"/p/"+id,JSON.stringify(z))}
+    closeSheet();toast("C'est fait");if(id===me.id)applyKick();else{render.keep=true;render()}return}
   if(d.kickok){const [m,id]=d.kickok.split("|"),t=Date.now();off.kick[id]={m,t};saveOff();
     if(id!==me.id){if(m==="del"){pub(CH+"/p/"+id,"");delete players[id]}else if(players[id]){const z=blankMe(id,players[id].name);z.t=t;players[id]=z;pub(CH+"/p/"+id,JSON.stringify(z))}}
     closeSheet();toast("C'est fait");if(id===me.id){if(m==="del")pub(CH+"/p/"+id,"");applyKick()}else{render.keep=true;render()}return}
