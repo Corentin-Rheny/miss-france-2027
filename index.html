@@ -204,10 +204,11 @@ const STEPS=[
  {id:"mai",kind:"grid",ph:"Pendant le show",t:"Maillot de bain",what:"<b>Le défilé en maillot de bain.</b> Démarche, aisance, sourire."},
  {id:"pr2",kind:"pronos",ph:"Pendant le show",t:"Mon nouveau top 12",basis:["por","cos","mai"],parts:["t12","t5","pod"],what:"<b>Avant l'annonce du top 12.</b> Ta moyenne portraits + costumes + maillot est affichée sur chaque Miss."},
  {id:"dis",kind:"grid",ph:"Pendant le show",t:"Discours du top 12",pool:"t12",what:"<b>La présentation des 12 demi-finalistes.</b> Aisance à l'oral, message, émotion."},
- {id:"rob",kind:"grid",ph:"Pendant le show",t:"Robes de soirée",pool:"t12",what:"<b>Le défilé en robe de soirée.</b> Élégance, démarche, effet waouh."},
+ {id:"rob",kind:"grid",ph:"Pendant le show",t:"Maillot de bain 2 pièces",pool:"t12",what:"<b>Le défilé en maillot de bain 2 pièces.</b> Démarche, assurance, sourire."},
  {id:"pr3",kind:"pronos",ph:"Pendant le show",t:"Mon top 5",pool:"t12",basis:["por","cos","mai","dis","rob"],parts:["t5","pod"],what:"<b>Avant l'annonce du top 5.</b> Ta moyenne de toutes les épreuves est affichée sur chacune des 12."},
+ {id:"rs",kind:"grid",ph:"Pendant le show",t:"Robes de soirée",pool:"t5",what:"<b>Le défilé en robe de soirée des 5 finalistes.</b> Élégance, démarche, effet waouh."},
  {id:"que",kind:"grid",ph:"Pendant le show",t:"Questions du top 5",pool:"t5",what:"<b>La question posée aux 5 finalistes.</b> Clarté, spontanéité, pertinence."},
- {id:"pr4",kind:"pronos",ph:"Le verdict",t:"Mon podium définitif",pool:"t5",basis:["por","cos","mai","dis","rob","que"],parts:["pod"],what:"<b>Dernier prono avant le verdict.</b> Ta moyenne sur toute la soirée est affichée."},
+ {id:"pr4",kind:"pronos",ph:"Le verdict",t:"Mon podium définitif",pool:"t5",basis:["por","cos","mai","dis","rob","rs","que"],parts:["pod"],what:"<b>Dernier prono avant le verdict.</b> Ta moyenne sur toute la soirée est affichée."},
  {id:"fin",kind:"fin",ph:"Le verdict",t:"Résultats"}];
 const NOTE_STEPS=STEPS.filter(s=>s.kind==="swipe"||s.kind==="grid").map(s=>s.id);
 const PARIS=[
@@ -233,10 +234,11 @@ const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const blankN=()=>Object.fromEntries(NOTE_STEPS.map(r=>[r,".".repeat(N)]));
 const blankPr=()=>Object.fromEntries(STEPS.filter(s=>s.kind==="pronos").map(s=>[s.id,{t12:[],t5:[],pod:[]}]));
 const newId=()=>Math.random().toString(36).slice(2,10);
-const blankMe=(id=newId(),name="")=>({id,name,t:0,s:0,n:blankN(),pr:blankPr(),q:{},kt:0});
+const blankMe=(id=newId(),name="")=>({id,name,t:0,s:0,n:blankN(),pr:blankPr(),q:{},kt:0,v:2});
+const migS=(s,v)=>v!==2&&s>=9?s+1:s;
 const blankO=()=>({t:0,top12:[],top5:[],podium:[],qa:{},rev:false,kick:{}});
 let me=blankMe(),off=blankO();
-try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.id)me=Object.assign(blankMe(s.id),s,{n:Object.assign(blankN(),s.n),pr:Object.assign(blankPr(),s.pr),q:s.q||{}})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.id)me=Object.assign(blankMe(s.id),s,{n:Object.assign(blankN(),s.n),pr:Object.assign(blankPr(),s.pr),q:s.q||{},s:migS(+s.s||0,s.v),v:2})}catch(e){}
 try{const s=JSON.parse(localStorage.getItem(LSO));if(s)off=Object.assign(blankO(),s)}catch(e){}
 const players={};
 let admin=sessionStorage.getItem("mf27-admin")==="1",view="flow",idx=0,photo=0,statR="all",findQ="";
@@ -258,7 +260,7 @@ function cleanPlayer(p){
   if(!p||typeof p!=="object"||typeof p.id!=="string")return null;
   const n={};for(const r of NOTE_STEPS){const s=typeof p.n?.[r]==="string"?p.n[r]:"";n[r]=(s+".".repeat(N)).slice(0,N).replace(/[^.0-9X]/g,".")}
   const pr=blankPr();for(const k in pr){const x=p.pr?.[k]||{};pr[k]={t12:vIdx(x.t12,12),t5:vIdx(x.t5,5),pod:vIdx(x.pod,5)}}
-  return {id:p.id.slice(0,12),name:String(p.name||"?").slice(0,20),t:+p.t||0,s:Math.max(0,Math.min(STEPS.length-1,+p.s||0)),n,pr,q:cleanQ(p.q)};
+  return {id:p.id.slice(0,12),name:String(p.name||"?").slice(0,20),t:+p.t||0,s:Math.max(0,Math.min(STEPS.length-1,migS(+p.s||0,p.v))),n,pr,q:cleanQ(p.q),v:2};
 }
 function cleanKick(k){const o={};if(k&&typeof k==="object")for(const id in k){const x=k[id];if(x&&(x.m==="del"||x.m==="reset"||x.m==="step")&&+x.t)o[String(id).slice(0,12)]={m:x.m,t:+x.t,s:Math.max(0,Math.min(STEPS.length-1,+x.s||0))}}return o}
 function onMsg(topic,buf){
@@ -439,8 +441,8 @@ function vAdmin(){
   const ag=(kind,list,sel)=>`<div class="grid">${list.map(i=>{const k=sel.indexOf(i);return `<button class="tile ${k>=0?"sel":""}" data-ad="${kind}|${i}"><img src="${TH(i)}" alt="">${k>=0?`<span class="badge ${kind==="pod"?"":"ok"}">${kind==="pod"?k+1:"✓"}</span>`:""}<span class="tl"><b>${esc(M[i][1])}</b>${esc(FIRST(i))}</span></button>`}).join("")}</div>`;
   const ps=everyone();
   return `<div class="view">
-  <div class="sec"><h2>1. Top 12 de la télé</h2><p>${off.top12.length}/12 · ouvre les épreuves Discours et Robes chez tout le monde.</p></div>${ag("t12",ALL,off.top12)}
-  <div class="sec"><h2>2. Top 5 de la télé</h2><p>${off.top12.length<12?"Saisis d'abord les 12.":off.top5.length+"/5 · ouvre l'épreuve Questions."}</p></div>${off.top12.length===12?ag("t5",off.top12,off.top5):""}
+  <div class="sec"><h2>1. Top 12 de la télé</h2><p>${off.top12.length}/12 · ouvre Discours et Maillot 2 pièces chez tout le monde.</p></div>${ag("t12",ALL,off.top12)}
+  <div class="sec"><h2>2. Top 5 de la télé</h2><p>${off.top12.length<12?"Saisis d'abord les 12.":off.top5.length+"/5 · ouvre Robes de soirée et Questions."}</p></div>${off.top12.length===12?ag("t5",off.top12,off.top5):""}
   <div class="sec"><h2>3. Podium officiel</h2><p>${off.top5.length<5?"Saisis d'abord le top 5.":"Miss France d'abord, puis les dauphines · "+off.podium.length+"/5"}</p></div>${off.top5.length===5?ag("pod",off.top5,off.podium):""}
   <div class="sec"><h2>4. Résultats des paris fous</h2></div>${PARIS.map(Q=>pariRow(Q,off.qa,"a")).join("")}
   <div class="sec"><h2>5. Révéler</h2><p>Envoie tout le monde sur le classement final.</p></div>
