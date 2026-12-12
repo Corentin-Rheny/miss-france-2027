@@ -142,6 +142,10 @@ main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position
 .welcome.on{display:flex}
 .welcome h1{font-size:44px;color:var(--gold2)}
 .welcome p{color:var(--soft)}
+.known{margin-top:18px}
+.known p{font-weight:700;color:var(--ink);margin:0 0 8px}
+.known div{display:flex;flex-wrap:wrap;gap:8px}
+.known button{min-height:42px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--gold);color:var(--gold2);font-weight:700;font-size:14px}
 .strip{display:flex;gap:6px;margin:16px 0;border-radius:16px;overflow:hidden}
 .strip img{flex:1;height:130px;object-fit:cover;object-position:50% 15%;min-width:0;background:var(--card)}
 input.field{width:100%;font-size:18px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);margin:10px 0}
@@ -179,6 +183,7 @@ input.field{width:100%;font-size:18px;padding:14px 16px;border-radius:14px;borde
   <label for="pseudo" style="font-weight:700;margin-top:8px">Ton prénom</label>
   <input class="field" id="pseudo" maxlength="20" autocomplete="given-name" placeholder="Ex. Léa">
   <button class="btn" id="go">C'est parti</button>
+  <div class="known" id="known" hidden><p>Déjà inscrit·e ? Touche ton prénom pour reprendre ta partie :</p><div id="knownList"></div></div>
 </div>
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -462,7 +467,7 @@ function render(){
 function filter(){const f=$("#find");if(!f)return;findQ=f.value;const q=norm(findQ.trim());document.querySelectorAll("#grid .tile").forEach(t=>t.hidden=!!q&&!t.dataset.s.includes(q))}
 let lastWait=null;
 function refresh(official){
-  setLive();const st=step();
+  setLive();renderKnown();const st=step();
   if(view==="rank"||(view==="flow"&&st.kind==="fin"))return keepRender();
   if(view==="admin"){if(!official)keepRender();return}
   const w=waiting(st);if(official&&w!==lastWait)keepRender();lastWait=w;
@@ -524,7 +529,14 @@ document.addEventListener("click",e=>{
   if(d.act==="resetOff"){openSheet(`<h2>Effacer les résultats officiels ?</h2><p style="color:var(--soft)">Top 12, top 5, podium et paris seront vidés chez tout le monde.</p><button class="btn danger" data-act="resetOk">Oui, effacer</button>`);return}
   if(d.act==="resetOk"){const k=off.kick;off=blankO();off.kick=k;saveOff();closeSheet();render();return}
   if(b.id==="shareBtn"){shareSheet();return}
-  if(b.id==="go"){const v=$("#pseudo").value.trim();if(!v){$("#pseudo").focus();return}me.name=v.slice(0,20);save();$("#welcome").classList.remove("on");render();return}
+  if(b.id==="go"){const v=$("#pseudo").value.trim();if(!v){$("#pseudo").focus();return}
+    const same=others().filter(p=>norm(p.name.trim())===norm(v));
+    if(same.length){openSheet(`<h2>Te revoilà ?</h2><p style="color:var(--soft)">Une partie existe déjà au nom de <b>${esc(v)}</b>.</p>${same.map(p=>`<button class="btn" data-claim="${p.id}" style="margin-bottom:10px">Oui, reprendre ma partie (étape ${p.s+1}/${STEPS.length})</button>`).join("")}<button class="btn alt" data-act="newPlayer">Non, je suis un·e autre ${esc(v)}</button>`);return}
+    startNew(v);return}
+  if(d.act==="newPlayer"){closeSheet();startNew($("#pseudo").value.trim());return}
+  if(d.claim){const p=players[d.claim];if(!p){toast("Partie introuvable, réessaie");return}
+    if(!d.sure){openSheet(`<h2>Reprendre la partie de ${esc(p.name)} ?</h2><p style="color:var(--soft)">Tu retrouves ses notes, pronos et paris (étape ${p.s+1}/${STEPS.length}).</p><button class="btn" data-claim="${p.id}" data-sure="1">Oui, c'est moi</button>`);return}
+    claim(p);return}
   if(d.act==="copy"){const url=location.href.split(/[?#]/)[0];(navigator.share?navigator.share({title:"Soirée Miss France 2027",url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>toast("Lien copié"),()=>toast(url)));return}
 });
 document.addEventListener("keydown",e=>{
@@ -533,6 +545,10 @@ document.addEventListener("keydown",e=>{
   if(view==="flow"&&step().kind==="swipe"&&!$("#ov").classList.contains("on")&&e.target.tagName!=="INPUT"){if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)}
 });
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet()});
+function others(){return Object.values(players).filter(visible).map(playerData).filter(p=>p.name&&p.id!==me.id)}
+function renderKnown(){if(!$("#welcome").classList.contains("on"))return;const ps=others().sort((a,b)=>a.name.localeCompare(b.name));$("#known").hidden=!ps.length;$("#knownList").innerHTML=ps.map(p=>`<button data-claim="${p.id}">${esc(p.name)}</button>`).join("")}
+function startNew(v){me.name=v.slice(0,20);save();$("#welcome").classList.remove("on");render()}
+function claim(p){const k=off.kick[p.id];me=Object.assign(blankMe(p.id,p.name),JSON.parse(JSON.stringify(p)),{kt:k?k.t:0});delete players[p.id];idx=Math.max(0,ALL.findIndex(i=>getN("imp",i)==null));view="flow";closeSheet();$("#welcome").classList.remove("on");save();render();toast("Partie retrouvée, bon retour "+me.name+" !")}
 function shareSheet(){
   const url=location.href.split(/[?#]/)[0];let svg="";
   try{const q=qrcode(0,"M");q.addData(url);q.make();svg=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
