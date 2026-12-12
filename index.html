@@ -205,9 +205,10 @@ const QS=[
  {id:"om",t:"Au moins 2 Miss d'Outre-mer dans le top 5 ?",k:"yn"}];
 const PLACES=["Miss France","1re dauphine","2e dauphine","3e dauphine","4e dauphine"];
 const PTS={t12:1,t5:2,place:3,mf:5,q:3,flair:3};
-const CH="mf27-775d0f9b6b47",ADMIN_CODE="0000";
+const TEST=(new URLSearchParams(location.search).get("canal")||"").replace(/[^a-z0-9]/gi,"").slice(0,20);
+const CH=TEST?"mf27-test-"+TEST:"mf27-775d0f9b6b47",ADMIN_CODE="0000";
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
-const LS="mf27-moi",LSO="mf27-officiel";
+const LS="mf27-moi"+TEST,LSO="mf27-officiel"+TEST;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 
