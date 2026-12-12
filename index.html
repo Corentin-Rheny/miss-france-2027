@@ -293,7 +293,7 @@ function startSync(){
 }
 const pub=(t,m)=>{for(const c of clients)if(c.connected)c.publish(t,m,{retain:true,qos:1})};
 function setLive(){const on=clients.some(c=>c.connected),n=everyone().length;$("#dot").classList.toggle("on",on);$("#liveTxt").textContent=on?String(n):"…"}
-function save(){me.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}clearTimeout(pubT);pubT=setTimeout(()=>{if(me.name)pub(CH+"/p/"+me.id,JSON.stringify(me))},800)}
+function save(){me.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}clearTimeout(pubT);pubT=setTimeout(()=>{if(me.name)pub(CH+"/p/"+me.id,JSON.stringify(me))},300)}
 function saveOff(){off.t=Date.now();try{localStorage.setItem(LSO,JSON.stringify(off))}catch(e){}clearTimeout(offT);offT=setTimeout(()=>pub(CH+"/o",JSON.stringify(off)),200)}
 function loadScript(src,cb){const s=document.createElement("script");s.src=src;s.async=true;s.onload=cb;document.head.appendChild(s)}
 
@@ -555,6 +555,9 @@ function shareSheet(){
   openSheet(`<h2>Invite la bande</h2><p class="hint" style="text-align:left">Fais scanner ce QR code ou envoie le lien. Pas besoin de compte.</p>${svg?`<div id="qr">${svg}</div>`:""}<p class="urlbox">${esc(url)}</p><button class="btn" data-act="copy">Partager le lien</button><p class="hint">Tu joues en tant que <b>${esc(me.name)}</b></p>`);
 }
 
+function flush(){clearTimeout(pubT);try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}if(me.name)pub(CH+"/p/"+me.id,JSON.stringify(me))}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
+addEventListener("pagehide",flush);
 /* ================= démarrage ================= */
 $("#strip").innerHTML=[0,8,12,26].map(i=>`<img src="${TH(i)}" alt="">`).join("");
 if(!me.name)$("#welcome").classList.add("on");
